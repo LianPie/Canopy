@@ -38,7 +38,7 @@ namespace Canopy.Data.Configurations
                 .WithMany(pt => pt.Occurrences)
                 .HasForeignKey(t => t.TaskId)
                 .HasConstraintName("FK_PlannedTaskOccurrence_Task")
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Cascade);
 
             builder.HasIndex(t => new { t.TaskId, t.OccurrenceDate })
                    .IsUnique();

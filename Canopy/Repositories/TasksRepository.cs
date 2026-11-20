@@ -62,6 +62,7 @@ namespace Canopy.Repositories
                 .Where(x => x.AssignedToUID == userId
                          && x.Recurrence != RecurrenceType.None
                          && !x.IsRecurrenceEnded
+                         && (x.DeadLine == null || x.DeadLine >= today)
                          && (
                              x.Recurrence == RecurrenceType.Daily
                              || (x.Recurrence == RecurrenceType.Weekly && x.RecurrenceWeekday == currentWeekday)
@@ -101,11 +102,11 @@ namespace Canopy.Repositories
             {
                 query = isOverdue.Value
                     ? baseQuery.Where(x => x.DeadLine.HasValue && x.DeadLine.Value.Date < today).OrderBy(x => x.DeadLine)
-                    : baseQuery.Where(x => x.DeadLine.HasValue && x.DeadLine.Value.Date >= today).OrderBy(x => x.DeadLine); 
+                    : baseQuery.Where(x => x.DeadLine.HasValue && x.DeadLine.Value.Date >= today).OrderBy(x => x.DeadLine);
             }
             else
             {
-                query = baseQuery.Where(x => !x.DeadLine.HasValue).OrderByDescending(x => x.DateCreated); 
+                query = baseQuery.Where(x => !x.DeadLine.HasValue).OrderByDescending(x => x.DateCreated);
             }
 
             var items = query.Skip((page - 1) * pageSize).Take(pageSize + 1).ToList();

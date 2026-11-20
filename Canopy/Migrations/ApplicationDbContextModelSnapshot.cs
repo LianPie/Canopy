@@ -841,7 +841,7 @@ namespace Canopy.Migrations
                     b.HasOne("Canopy.Models.PlannedTask", "Task")
                         .WithMany("Occurrences")
                         .HasForeignKey("TaskId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("FK_PlannedTaskOccurrence_Task");
 
