@@ -1,0 +1,90 @@
+﻿@model Canopy.Models.TaskFormViewModel
+
+@using Microsoft.AspNetCore.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+
+
+@inject IStringLocalizerFactory LocalizerFactory
+
+@{
+    var _localizer = LocalizerFactory.Create(
+        "Views.Dashboard.TaskForm",
+        typeof(Program).Assembly.GetName().Name
+    );
+}
+
+<form id="taskForm">
+    <input type="hidden" id="taskId" value="@Model.Id" />
+
+    <div class="mb-5">
+        <label class="form-label">@_localizer["Title"]</label>
+        <input type="text" id="taskTitle" class="form-control" required />
+    </div>
+
+    <div class="mb-5">
+        <label class="form-label">@_localizer["Description"]</label>
+        <textarea id="taskDesc" class="form-control" rows="4"></textarea>
+    </div>
+    <div class="mb-5">
+        <label class="form-label">@_localizer["Deadline"]</label>
+        <input type="text" class="form-control persian-date-input"
+               id="taskDeadline"
+               name="Deadline"
+               data-gregorian-value="@Model.DeadLine?.ToString("yyyy-MM-dd")"
+               value="@Model.DeadLine" />
+        <div class="d-flex flex-wrap gap-1 mt-2" id="taskDeadlineQuickPicks"></div>
+    </div>
+
+    <div class="mb-5">
+        <label class="form-label">@_localizer["Recurrence"]</label>
+        <select id="taskRecurrenceType" class="form-select">
+            <option value="None" selected="@(Model.Recurrence == RecurrenceType.None)">@_localizer["None"]</option>
+            <option value="Daily" selected="@(Model.Recurrence == RecurrenceType.Daily)">@_localizer["Daily"]</option>
+            <option value="Weekly" selected="@(Model.Recurrence == RecurrenceType.Weekly)">@_localizer["Weekly"]</option>
+            <option value="Monthly" selected="@(Model.Recurrence == RecurrenceType.Monthly)">@_localizer["Monthly"]</option>
+        </select>
+    </div>
+
+    <div class="mb-5 @(Model.Recurrence == RecurrenceType.Weekly ? "" : "d-none")" id="taskRecurrenceWeeklyRow">
+        <label class="form-label">@_localizer["DayOfWeek"]</label>
+        <select id="taskRecurrenceWeekday" class="form-select">
+            <option value="Saturday" selected="@(Model.RecurrenceWeekday == "Saturday")">@_localizer["Saturday"]</option>
+            <option value="Sunday" selected="@(Model.RecurrenceWeekday == "Sunday")">@_localizer["Sunday"]</option>
+            <option value="Monday" selected="@(Model.RecurrenceWeekday == "Monday")">@_localizer["Monday"]</option>
+            <option value="Tuesday" selected="@(Model.RecurrenceWeekday == "Tuesday")">@_localizer["Tuesday"]</option>
+            <option value="Wednesday" selected="@(Model.RecurrenceWeekday == "Wednesday")">@_localizer["Wednesday"]</option>
+            <option value="Thursday" selected="@(Model.RecurrenceWeekday == "Thursday")">@_localizer["Thursday"]</option>
+            <option value="Friday" selected="@(Model.RecurrenceWeekday == "Friday")">@_localizer["Friday"]</option>
+        </select>
+    </div>
+
+    <div class="mb-5 @(Model.Recurrence == RecurrenceType.Monthly ? "" : "d-none")" id="taskRecurrenceMonthlyRow">
+        <label class="form-label">@_localizer["DayOfMonth"]</label>
+        <select id="taskRecurrenceMonthDay" class="form-select">
+            @for (int i = 1; i <= 30; i++)
+            {
+                <option value="@i" selected="@(Model.RecurrenceMonthDay == i)">@i</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-5 @((Model.Recurrence != RecurrenceType.None && Model.DeadLine.HasValue) ? "" : "d-none")" id="taskRecurrenceEndedRow">
+        <label class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="taskRecurrenceEnded" checked="@Model.IsRecurrenceEnded" />
+            <span class="form-check-label">@_localizer["RecurrenceEnded"]</span>
+        </label>
+    </div>
+
+    @if (Model.IsEdit)
+    {
+        <div class="mb-5">
+            <label class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="taskStatus" />
+                <span class="form-check-label">@_localizer["Completed"]</span>
+            </label>
+        </div>
+    }
+
+            
+</form>

@@ -102,7 +102,7 @@ namespace Canopy.Repositories
             {
                 query = isOverdue.Value
                     ? baseQuery.Where(x => x.DeadLine.HasValue && x.DeadLine.Value.Date < today).OrderBy(x => x.DeadLine)
-                    : baseQuery.Where(x => x.DeadLine.HasValue && x.DeadLine.Value.Date >= today).OrderBy(x => x.DeadLine);
+                    : baseQuery.Where(x => x.DeadLine.HasValue && x.DeadLine.Value.Date > today).OrderBy(x => x.DeadLine);
             }
             else
             {

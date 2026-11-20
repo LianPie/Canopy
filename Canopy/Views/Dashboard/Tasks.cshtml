@@ -227,9 +227,14 @@
 
 <div class="toolbar d-flex justify-content-between align-items-center mb-5">
     <h3 class="mb-0">@_localizer["TableTitle"]</h3>
-    <a href="/Dashboard/TaskForm" class="btn btn-primary btn-sm">
-        <i class="ki-outline ki-plus fs-4"></i> @_localizer["NewTaskTitle"]
-    </a>
+    <button type="button"
+            class="btn btn-primary btn-sm"
+            data-bs-toggle="modal"
+            data-bs-target="#createTaskModal">
+
+        <i class="ki-outline ki-plus fs-4"></i>
+        @_localizer["NewTaskTitle"]
+    </button>
 </div>
 
 <!-- Date strip -->
@@ -301,6 +306,48 @@
     </div>
 </div>
 
+<!-- Create Task Modal -->
+<div class="modal fade" id="createTaskModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    @_localizer["NewTaskTitle"]
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+            </div>
+
+            <div class="modal-body">
+                @await Html.PartialAsync(
+                    "~/Views/Dashboard/_TaskForm.cshtml",
+                    new Canopy.Models.TaskFormViewModel()
+                )
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    @_localizer["Cancel"]
+                </button>
+
+                <button type="submit"
+                        form="taskForm"
+                        class="btn btn-primary">
+                    <i class="ki-outline ki-check-circle fs-2"></i>
+                    @_localizer["Save"]
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
 <!-- Delete modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1">
     <div class="modal-dialog">
@@ -321,7 +368,7 @@
 </div>
 
 @section Scripts {
-<script>
+    <script>
     $("#tasksMenu").addClass("active");
     const CURRENT_USER_ID = @User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value;
     const NO_ACCESS_HINT = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(_localizer["NoAccess"].Value));
@@ -465,7 +512,7 @@
             const $count = $('#recurringCount');
 
             if (!matching.length) {
-                $list.html(`<div class="g-empty py-6"><p class="text-muted small mb-0">${L.noRecurringTasks}</p></div>`);
+                    $list.html(`<div class="g-empty py-6"><p class="text-muted small mb-0">@_localizer["NoTasksToday"]</p></div>`);
                 $count.hide();
                 return;
             }
@@ -540,6 +587,37 @@
         }
 
 
+        $(document).on('click', '.edit-task-btn', function () {
+            const taskId = $(this).data('id');
+
+            // Reset the form before loading another task
+            $('#taskForm')[0].reset();
+            $('#taskId').val(taskId);
+
+            // Open the existing modal
+            $('#createTaskModal').modal('show');
+
+            // Load the task into the form
+            $.get(`/api/tasks/${taskId}`, function (task) {
+                $('#taskTitle').val(task.title);
+                $('#taskDesc').val(task.description ?? '');
+                $('#taskStatus').prop('checked', task.status);
+
+                $('#taskRecurrenceType').val(task.recurrence ?? 'None').trigger('change');
+                $('#taskRecurrenceWeekday').val(task.recurrenceWeekday ?? 'Saturday');
+                $('#taskRecurrenceMonthDay').val(task.recurrenceMonthDay ?? 1);
+                $('#taskRecurrenceEnded').prop('checked', task.isRecurrenceEnded);
+
+                // Use the same date handling as your existing task form
+                if (task.deadLine) {
+                    $('#taskDeadline').val(task.deadLine);
+                    $('#taskDeadline').trigger('change');
+                }
+
+                updateRecurrenceVisibility();
+            });
+        });
+
     // ─── Task HTML ────────────────────────────────────────────────────────────
     function taskHtml(t) {
         const done = t.status;
@@ -558,9 +636,9 @@
             </div>
             <div class="task-actions">
                 ${t.creatorId === CURRENT_USER_ID ? `
-                <a href="/Dashboard/TaskForm?id=${t.id}" class="btn btn-icon btn-sm btn-light-primary">
+                <button data-id="${t.id}" class="btn btn-icon btn-sm btn-light-primary edit-task-btn">
                     <i class="ki-outline ki-pencil fs-5"></i>
-                </a>
+                </button>
                 <button class="btn btn-icon btn-sm btn-light-danger" onclick="showDeleteModal(${t.id}, '${escJs(t.title)}')">
                     <i class="ki-outline ki-trash fs-5"></i>
                 </button>` : `
@@ -715,5 +793,62 @@
     buildStrip();
     loadDateTasks(today);
     renderRecurringSection(today);
+
+
+            // ─── Create Task Modal ───────────────────────────────────────
+
+        $(document).on('task:saved', function () {
+
+            // Close modal
+            $('#createTaskModal').modal('hide');
+
+            // Invalidate current date cache and reload
+            delete taskCache[toIso(activeDate)];
+            loadDateTasks(activeDate);
+
+            // Refresh recurring tasks
+            recurringTasksCache = null;
+
+            if (sections.recurring.loaded) {
+                renderRecurringSection(activeDate);
+            }
+
+            // Refresh already-loaded sections
+            if (sections.overdue.loaded) {
+                loadSection('overdue');
+            }
+
+            if (sections.upcoming.loaded) {
+                loadSection('upcoming');
+            }
+
+            if (sections.nodate.loaded) {
+                loadNodateTasks();
+            }
+        });
+
+
     </script>
+    <script>
+        window.taskPageConfig = {
+            redirectOnSave: false,
+
+            today: '@_localizer["Today"]',
+            tomorrow: '@_localizer["Tomorrow"]',
+            saved: '@_localizer["SavedMs"]',
+            error: '@_localizer["errorMs"]',
+            notFound: '@_localizer["NotfoundMs"]',
+            weekdays: {
+                Saturday: '@_localizer["Saturday"]',
+                Sunday: '@_localizer["Sunday"]',
+                Monday: '@_localizer["Monday"]',
+                Tuesday: '@_localizer["Tuesday"]',
+                Wednesday: '@_localizer["Wednesday"]',
+                Thursday: '@_localizer["Thursday"]',
+                Friday: '@_localizer["Friday"]'
+            }
+        };
+    </script>
+
+    <script src="~/js/dashboard/tasks.js" asp-append-version="true"></script>
 }
