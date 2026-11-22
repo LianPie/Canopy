@@ -162,4 +162,7 @@
   <data name="EnterLoginUname" xml:space="preserve">
     <value>لطفا ایمیل یا نام کاربری را وارد کنید</value>
   </data>
+  <data name="18_LogingIn" xml:space="preserve">
+    <value>درحال ورود...</value>
+  </data>
 </root>

@@ -162,4 +162,7 @@
   <data name="EnterLoginUname" xml:space="preserve">
     <value>Please enter your Account Email or Username</value>
   </data>
+  <data name="18_LogingIn" xml:space="preserve">
+    <value>Loging in...</value>
+  </data>
 </root>

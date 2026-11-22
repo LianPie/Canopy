@@ -223,6 +223,7 @@
             error500: '@V["Error500"]',
             errorGeneric: '@V["ErrorGeneric"]',
             InvalidCred: '@V["17_InvalidCred"]',
+            LogingIn: '@V["18_LogingIn"]',
         };
 
         $(document).ready(function() {
@@ -242,7 +243,7 @@
 
                 const $btn = $(this);
                 const originalText = $btn.text();
-                $btn.html('<span class="loading-spinner"></span> Logging in...').addClass('loading').prop('disabled', true);
+                $btn.html(`<span class="loading-spinner"></span> ${vmessages.LogingIn}`).addClass('loading').prop('disabled', true);
                let token= $("input[name='__RequestVerificationToken']").val()
                 $.ajax({
                     url: '/Home/Login',
