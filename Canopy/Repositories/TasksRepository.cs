@@ -179,6 +179,53 @@ namespace Canopy.Repositories
                 .Where(t => t.ProjectId == projectId && t.Project.CreatorId == userId)
                 .ToList();
         }
+        public List<PlannedTask> GetProjectTasksForToday(int projectId, int userId, DateTime date)
+        {
+            var start = date.Date;
+            var end = start.AddDays(1);
+
+            return _ctx.PlannedTask
+                .AsNoTracking()
+                .Where(t =>
+                    t.ProjectId == projectId &&
+                    t.Project.CreatorId == userId &&
+                    t.DeadLine.HasValue &&
+                    t.DeadLine.Value >= start &&
+                    t.DeadLine.Value < end)
+                .OrderBy(t => t.DeadLine)
+                .ThenBy(t => t.Id)
+                .ToList();
+        }
+
+        public (List<PlannedTask> Items, bool HasMore) GetProjectTasksPage(int projectId, int userId, DateTime date, int page, int pageSize)
+        {
+            var start = date.Date;
+            var end = start.AddDays(1);
+
+            var query = _ctx.PlannedTask
+                .AsNoTracking()
+                .Where(t =>
+                    t.ProjectId == projectId &&
+                    t.Project.CreatorId == userId &&
+                    (!t.DeadLine.HasValue ||
+                     t.DeadLine.Value < start ||
+                     t.DeadLine.Value >= end))
+                .OrderBy(t => t.DeadLine == null)
+                .ThenBy(t => t.DeadLine)
+                .ThenByDescending(t => t.DateCreated);
+
+            var items = query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize + 1)
+                .ToList();
+
+            var hasMore = items.Count > pageSize;
+
+            if (hasMore)
+                items.RemoveAt(pageSize);
+
+            return (items, hasMore);
+        }
 
 
         public void OccuranceCheck(int id, DateTime OccurrenceDate)

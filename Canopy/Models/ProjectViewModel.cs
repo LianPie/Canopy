@@ -21,4 +21,16 @@
         public DateTime? Deadline { get; set; }
         public ICollection<TaskDataViewModel> Tasks { get; set; } = new List<TaskDataViewModel>();
     }
+
+    public class ProjectTaskViewModel
+    {
+        public int Id { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string? Description { get; set; }
+        public bool Status { get; set; }
+        public DateTime? DeadLine { get; set; }
+
+        public bool CanEdit { get; set; }
+
+    }
 }

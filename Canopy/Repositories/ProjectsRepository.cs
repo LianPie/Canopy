@@ -41,6 +41,14 @@ namespace Canopy.Repositories
                 .FirstOrDefault(p => p.Id == id && p.CreatorId == userId);
         }
 
+        public Project? GetOverviewByIdForUser(int id, int userId)
+        {
+            return _ctx.Projects
+                .AsNoTracking()
+                .Include(p => p.Creator)
+                .FirstOrDefault(p => p.Id == id && p.CreatorId == userId);
+        }
+
         public Project Create(Project project)
         {
             _ctx.Projects.Add(project);

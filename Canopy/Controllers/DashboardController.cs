@@ -72,6 +72,27 @@ namespace Canopy.Controllers
             return View();
         }
 
+        [HttpGet]
+        public IActionResult ProjectOverview(int id)
+        {
+            var project = _projectRepo.GetOverviewByIdForUser(id, GetUserId());
+
+            if (project == null)
+                return NotFound();
+
+            var model = new ProjectViewModel
+            {
+                Id = project.Id,
+                Title = project.Title,
+                Description = project.Description,
+                Deadline = project.Deadline,
+                Status = project.Status,
+                CreatorName = project.Creator?.UserName ?? "Unknown"
+            };
+
+            return PartialView("_ProjectOverview", model);
+        }
+
         public IActionResult Groups()
         {
             var model = _groupRepo.GetAllByUser(GetUserId());

@@ -174,4 +174,19 @@
   <data name="DeleteError" xml:space="preserve">
     <value>An error occured while deleting the Project</value>
   </data>
+  <data name="CouldNotLoadToday" xml:space="preserve">
+    <value>Could not load tasks</value>
+  </data>
+  <data name="NoTasksToday" xml:space="preserve">
+    <value>No tasks for today.</value>
+  </data>
+  <data name="CouldNotloadmore" xml:space="preserve">
+    <value>Could not load todays tasks</value>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="Tasks" xml:space="preserve">
+    <value>Tasks</value>
+  </data>
 </root>

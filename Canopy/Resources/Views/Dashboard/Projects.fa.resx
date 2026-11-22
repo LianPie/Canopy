@@ -174,4 +174,19 @@
   <data name="DeleteError" xml:space="preserve">
     <value>هنگام حذف خطایی رخ داد.</value>
   </data>
+  <data name="CouldNotLoadToday" xml:space="preserve">
+    <value>خطا هنگام بارگیری تسک ها</value>
+  </data>
+  <data name="NoTasksToday" xml:space="preserve">
+    <value>تسکی برای امروز نداریم!</value>
+  </data>
+  <data name="CouldNotloadmore" xml:space="preserve">
+    <value>خطا هنگام بارگیری تسک های روز</value>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>تکمیل شده</value>
+  </data>
+  <data name="Tasks" xml:space="preserve">
+    <value>تسک ها</value>
+  </data>
 </root>

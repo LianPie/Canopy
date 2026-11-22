@@ -237,5 +237,66 @@ namespace Canopy.Controllers
         }
 
 
+        [HttpGet("project/{projectId}/today")]
+        public IActionResult GetProjectTasksForToday(int projectId)
+        {
+
+            var userId = GetUserId();
+
+            var tasks = _taskRepo.GetProjectTasksForToday(
+                projectId,
+                userId,
+                DateTime.Today
+            );
+
+            var result = tasks.Select(t => new ProjectTaskViewModel
+            {
+                Id = t.Id,
+                Title = t.Title,
+                Description = t.Description,
+                Status = t.Status,
+                DeadLine = t.DeadLine,
+                CanEdit = t.AssignedToUID == userId
+            });
+
+            return Ok(result);
+        }
+
+        [HttpGet("project/{projectId}/tasks")]
+        public IActionResult GetProjectTasksPage(
+    int projectId,
+    [FromQuery] int page = 1,
+    [FromQuery] int pageSize = 12)
+        {
+            if (page < 1 || pageSize < 1 || pageSize > 50)
+                return BadRequest();
+
+            var userId = GetUserId();
+
+            var (items, hasMore) = _taskRepo.GetProjectTasksPage(
+                projectId,
+                userId,
+                DateTime.Today,
+                page,
+                pageSize
+            );
+
+            var result = items.Select(t => new ProjectTaskViewModel
+            {
+                Id = t.Id,
+                Title = t.Title,
+                Description = t.Description,
+                Status = t.Status,
+                DeadLine = t.DeadLine,
+                CanEdit = t.AssignedToUID == userId
+            });
+
+            return Ok(new
+            {
+                items = result,
+                hasMore
+            });
+        }
+
     }
 }
