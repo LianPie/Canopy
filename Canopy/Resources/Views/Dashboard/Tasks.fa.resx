@@ -258,4 +258,13 @@
   <data name="Tomorrow" xml:space="preserve">
     <value>فردا</value>
   </data>
+  <data name="errorMs" xml:space="preserve">
+    <value>همم یه مشکلی پیش اومده...</value>
+  </data>
+  <data name="NotfoundMs" xml:space="preserve">
+    <value>تسک پیدا نشد</value>
+  </data>
+  <data name="SavedMs" xml:space="preserve">
+    <value>ذخیره شد!</value>
+  </data>
 </root>

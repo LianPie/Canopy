@@ -610,9 +610,26 @@
 
                 // Use the same date handling as your existing task form
                 if (task.deadLine) {
-                    $('#taskDeadline').val(task.deadLine);
-                    $('#taskDeadline').trigger('change');
-                }
+            const isoDate = task.deadLine.split('T')[0];
+            const $deadline = $('#taskDeadline');
+
+            const isPersian =
+                $('html').attr('lang') === 'fa' ||
+                $('html').attr('lang') === 'fa-IR';
+
+            $deadline.attr('data-gregorian-value', isoDate);
+
+            if (isPersian) {
+                const [year, month, day] = isoDate.split('-').map(Number);
+                const date = new Date(year, month - 1, day);
+
+                $deadline.val(new persianDate(date).format('YYYY/MM/DD'));
+            } else {
+                $deadline.val(isoDate);
+            }
+
+            $deadline.trigger('change');
+        }
 
                 updateRecurrenceVisibility();
             });

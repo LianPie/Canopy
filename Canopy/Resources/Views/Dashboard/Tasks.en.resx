@@ -258,4 +258,13 @@
   <data name="Tomorrow" xml:space="preserve">
     <value>Tomorrow</value>
   </data>
+  <data name="errorMs" xml:space="preserve">
+    <value>hmmm Something went wrong...</value>
+  </data>
+  <data name="NotfoundMs" xml:space="preserve">
+    <value>Task not found</value>
+  </data>
+  <data name="SavedMs" xml:space="preserve">
+    <value>Saved!</value>
+  </data>
 </root>
