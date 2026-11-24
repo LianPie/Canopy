@@ -27,20 +27,30 @@ The goal of Canopy is to provide a flexible workspace where teams can plan, trac
 - Task status tracking
 - Multi-language support (Persian & English)
 - Database management using Entity Framework Core
-
-### In Development
-
 - Real-time group chat using SignalR
-- Calendar and scheduling features
-- Mindmap-based project planning
 - Dashboard with project and task statistics
 - User profile management
 
+### In Development
+
+- Calendar and scheduling features
+- Mindmap-based project planning
+
 ## Screenshots
 
-_Coming soon_
+### Dashboard
+![Canopy login](screenshots/Picture2.png)
 
-Dashboard and application screenshots will be added after completing the main UI components.
+### Project Management
+![Canopy Project Management](screenshots/Picture4.png)
+
+### Calendar
+![Canopy Calendar](screenshots/Picture3.png)
+
+### Profile
+![Canopy profile](screenshots/Picture5.png)
+
+
 
 ## Tech Stack
 
@@ -65,23 +75,28 @@ Dashboard and application screenshots will be added after completing the main UI
 - Responsive dashboard UI using Metronic
 
 
+
 ## Architecture
 
-Canopy follows a client-server architecture:
-```text
-Frontend
-    |
-    |
-ASP.NET Core API
-    |
-    |
-Entity Framework Core
-    |
-    |
-SQL Server
+Canopy uses a client-server architecture in which the frontend communicates with an ASP.NET Core Web API through HTTP requests.
+
+```mermaid
+flowchart TD
+    A["Frontend<br/>Bootstrap · Metronic · jQuery"]
+    B["ASP.NET Core Web API<br/>Authentication · Business Logic · REST Endpoints"]
+    C["Entity Framework Core<br/>Data Access · ORM"]
+    D[("SQL Server<br/>Database")]
+
+    A <-->|"HTTP Requests / Responses"| B
+    B <--> C
+    C <--> D
 ```
 
-The API handles authentication, business logic, and data management while the frontend focuses on user interaction and application experience.
+The API handles authentication, application logic, and RESTful endpoints. Entity Framework Core manages data access and database operations, with SQL Server serving as the application's persistent data store.
+
+Canopy uses a client-server architecture in which the frontend communicates with an ASP.NET Core Web API through HTTP requests.
+
+The API handles authentication, application logic, and RESTful endpoints. Entity Framework Core manages data access and database operations, with SQL Server serving as the application's persistent data store.
 
 ## Running the Project
 
