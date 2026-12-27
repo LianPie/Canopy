@@ -17,11 +17,14 @@ namespace Canopy.Controllers
     {
         private readonly IUserRepository _repo;
         private readonly IEmailSender _emailSender;
+        private readonly ILogger<AccountController> _logger;
         public AccountController(IUserRepository repo,
-        IEmailSender emailSender)
+        IEmailSender emailSender,
+        ILogger<AccountController> logger)
         {
             _repo = repo;
             _emailSender = emailSender;
+            _logger = logger;
         }
 
         [Authorize]
@@ -152,19 +155,21 @@ namespace Canopy.Controllers
 
         [Authorize]
         [HttpDelete("{id}")]
-        public IActionResult Delete()
+        public async Task<IActionResult> Delete()
         {
+            var userId = GetUserId();
             try
             {
-                var user = _repo.GetById(GetUserId());
+                var user = _repo.GetById(userId);
                 if (user == null) return NotFound();
 
-                _repo.DeleteAsync(user);
+                await _repo.DeleteAsync(user);
                 return Ok();
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                return StatusCode(500, "Failed to delete account");
+                _logger.LogError(ex, "Failed to delete account for user {UserId}", userId);
+                return StatusCode(500, new { general = new[] { "DeleteFailed" } });
             }
         }
 
@@ -263,7 +268,15 @@ namespace Canopy.Controllers
                 return BadRequest(new { code = new[] { "CodeExpired" } });
             }
 
-            await _repo.DeleteAsync(user);
+            try
+            {
+                await _repo.DeleteAsync(user);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to delete account for user {UserId}", userId);
+                return StatusCode(500, new { general = new[] { "DeleteFailed" } });
+            }
 
             Response.Cookies.Delete("access_token");
             Response.Cookies.Delete("session_type");

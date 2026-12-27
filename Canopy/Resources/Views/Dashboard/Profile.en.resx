@@ -228,4 +228,16 @@
 	<data name="CodeResent" xml:space="preserve">
     <value>A verification code has been sent to your email.</value>
   </data>
+	<data name="UnexpectedError" xml:space="preserve">
+    <value>An unexpected error occurred. Please try again.</value>
+  </data>
+	<data name="DeleteFailed" xml:space="preserve">
+    <value>Failed to delete your account. Please try again.</value>
+  </data>
+	<data name="InvalidData" xml:space="preserve">
+    <value>Please enter a valid verification code.</value>
+  </data>
+	<data name="EmailSendFailed" xml:space="preserve">
+    <value>Failed to send the verification email. Please try again.</value>
+  </data>
 </root>

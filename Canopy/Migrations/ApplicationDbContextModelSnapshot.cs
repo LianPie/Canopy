@@ -81,7 +81,7 @@ namespace Canopy.Migrations
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("Message_Type");
 
-                    b.Property<int>("UserId")
+                    b.Property<int?>("UserId")
                         .HasColumnType("int")
                         .HasColumnName("Message_User");
 
@@ -704,8 +704,7 @@ namespace Canopy.Migrations
                     b.HasOne("Canopy.Models.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired()
+                        .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("FK_Message_User");
 
                     b.Navigation("Chat");

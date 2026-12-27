@@ -567,17 +567,22 @@
 
             var isOwn = msg.UserId == Model.CurrentUserId;
 
+            // Messages from deleted accounts are orphaned (User is null)
+            var senderName = string.IsNullOrWhiteSpace(msg.UserName)
+                ? _localizer["DeletedUser"].Value
+                : msg.UserName;
+
             // Fallback to "0" if user has no image
             var pfpName = !string.IsNullOrEmpty(msg.ImageUrl) ? msg.ImageUrl : "0";
 
             <div class="chat-bubble-row @(isOwn ? "own" : "other")" data-message-id="@msg.Id">
                 <div class="chat-avatar-wrapper">
-                    <img src="~/pfp/@(pfpName).jpg" class="chat-pfp" alt="@msg.UserName" />
+                    <img src="~/pfp/@(pfpName).jpg" class="chat-pfp" alt="@senderName" />
                 </div>
                 <div class="chat-content-wrapper">
                     @if (!isOwn)
                     {
-                        <div class="chat-sender-name">@msg.UserName</div>
+                        <div class="chat-sender-name">@senderName</div>
                     }
                     <div class="chat-bubble">
                         @if (!string.IsNullOrEmpty(msg.Text))
@@ -856,7 +861,7 @@
     function appendMessage(msg, currentUserId) {
         const isOwn = (msg.userId || msg.UserId) === currentUserId;
         const text = msg.text || msg.Text;
-        const senderName = msg.userName || msg.UserName;
+        const senderName = msg.userName || msg.UserName || '@_localizer["DeletedUser"]';
 
         const pfp = (msg.imageUrl || msg.ImageUrl || msg.userPfp || msg.UserPfp) || '0';
         const avatarUrl = `/pfp/${pfp}.jpg`;

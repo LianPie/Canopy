@@ -21,7 +21,7 @@ namespace Canopy.Data.Configurations
 
             builder.Property(m => m.UserId)
                    .HasColumnName("Message_User")
-                   .IsRequired();
+                   .IsRequired(false);
 
             builder.Property(m => m.Text)
                    .HasColumnName("Message_Text")
@@ -40,7 +40,7 @@ namespace Canopy.Data.Configurations
                    .WithMany()
                    .HasForeignKey(m => m.UserId)
                    .HasConstraintName("FK_Message_User")
-                   .OnDelete(DeleteBehavior.NoAction);
+                   .OnDelete(DeleteBehavior.SetNull);
         }
     }
 }

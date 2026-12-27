@@ -141,4 +141,7 @@
   <data name="FileTooLarge" xml:space="preserve">
     <value>File is too large. Maximum size is 20 MB.</value>
   </data>
+  <data name="DeletedUser" xml:space="preserve">
+    <value>Deleted user</value>
+  </data>
 </root>

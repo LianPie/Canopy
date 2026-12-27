@@ -228,4 +228,16 @@
 	<data name="CodeResent" xml:space="preserve">
     <value>کد تأیید به ایمیل شما ارسال شد.</value>
   </data>
+	<data name="UnexpectedError" xml:space="preserve">
+    <value>خطای غیرمنتظره‌ای رخ داد. لطفاً دوباره تلاش کنید.</value>
+  </data>
+	<data name="DeleteFailed" xml:space="preserve">
+    <value>حذف حساب کاربری ناموفق بود. لطفاً دوباره تلاش کنید.</value>
+  </data>
+	<data name="InvalidData" xml:space="preserve">
+    <value>لطفاً یک کد تأیید معتبر وارد کنید.</value>
+  </data>
+	<data name="EmailSendFailed" xml:space="preserve">
+    <value>ارسال ایمیل تأیید ناموفق بود. لطفاً دوباره تلاش کنید.</value>
+  </data>
 </root>
