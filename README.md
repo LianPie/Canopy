@@ -41,8 +41,11 @@ The goal of Canopy is to provide a flexible workspace where teams can plan, trac
 ### Dashboard
 ![Canopy login](screenshots/Picture2.png)
 
+### Group Page
+![Canopy Group Page](screenshots/Picture4.png)
+
 ### Project Management
-![Canopy Project Management](screenshots/Picture4.png)
+![Canopy Project Management](screenshots/Picture6.png)
 
 ### Calendar
 ![Canopy Calendar](screenshots/Picture3.png)
