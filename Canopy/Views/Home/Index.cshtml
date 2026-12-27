@@ -38,7 +38,7 @@
                 </span>
             </a>
 
-            <div class="d-lg-none ms-auto me-3 d-flex align-items-center gap-2">
+          @*   <div class="d-lg-none ms-auto me-3 d-flex align-items-center gap-2">
                 <div class="dropdown" id="mobileLangDropdown">
                     <button class="btn btnnav custom-btn custom-border-btn" type="button" onclick="toggleMobileLang(event)">
                         <i class="fa-solid fa-globe"></i>
@@ -57,7 +57,7 @@
                             </a>
                         </li>
                     </ul>
-                </div>
+                </div> *@
                 <script>
                     function toggleMobileLang(e) {
                         e.stopPropagation();
@@ -82,7 +82,7 @@
                 <div class="d-none d-lg-block ms-lg-3">
                     <div class="d-flex align-items-center">
                         <!-- Language dropdown for desktop -->
-                        <div class="dropdown me-2">
+                        @* <div class="dropdown me-2">
                             <button class="btn btnnav custom-btn custom-border-btn dropdown-toggle" type="button" id="languageDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fa-solid fa-globe"></i> @(currentCulture == "fa" ? "فارسی" : "EN")
                             </button>
@@ -103,7 +103,7 @@
                                 </li>
                             </ul>
                         </div>
-
+ *@
                         <a class="btn btnnav custom-btn custom-border-btn" href="~/Home/Login">@SR["LoginBtn"]</a>
                     </div>
                 </div>
