@@ -76,7 +76,7 @@ namespace Canopy.Repositories
             var today = DateTime.Today;
 
             var stats = _ctx.PlannedTask
-                .Where(x => x.AssignedToUID == userId || x.CreatorId == userId)
+                .Where(x => x.AssignedToUID == userId && x.Recurrence == RecurrenceType.None)
                 .GroupBy(x => 1)
                 .Select(g => new DashboardViewData
                 {
@@ -85,6 +85,7 @@ namespace Canopy.Repositories
                     UpcomingCount = g.Count(x => x.Status == false && x.DeadLine.HasValue && x.DeadLine.Value.Date > today)
                 })
                 .FirstOrDefault();
+
 
             return (stats);
         }

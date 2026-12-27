@@ -304,7 +304,12 @@
         const dlStr   = p.deadline ? new Date(p.deadline).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'}) : '';
 
         return `
-            <div class="project-card ${cls}" id="project_${p.id}" onclick="openProjectOverview(${p.id})">
+            <div class="project-card ${cls}"
+                 id="project_${p.id}"
+                 data-total="${total}"
+                 data-done="${done}"
+                 onclick="openProjectOverview(${p.id})">
+
             <div class="d-flex align-items-start gap-3">
                 <div class="project-card-icon">
                     <i class="ki-outline ki-element-11 fs-2 text-primary"></i>
@@ -315,7 +320,10 @@
                 </div>
             </div>
             <div class="project-card-meta">
-                <span><i class="ki-outline ki-check-circle fs-6"></i> ${done} / ${total} ${L.tasks}</span>
+                <span class="project-task-count">
+                    <i class="ki-outline ki-check-circle fs-6"></i>
+                    ${done} / ${total} ${L.tasks}
+                </span>
                 ${dlStr ? `<span class="${overdue ? 'text-danger fw-semibold' : ''}">
                     <i class="ki-outline ki-calendar fs-6"></i> ${dlStr}
                     ${overdue ? `<span class="badge badge-light-danger fs-9 ms-1">${L.overdue}</span>` : ''}
@@ -323,10 +331,13 @@
                 ${p.group ? `<span><i class="ki-outline ki-people fs-6"></i> ${escHtml(p.group.title)}</span>` : ''}
             </div>
             ${total > 0 ? `
-            <div class="project-card-progress">
-                <div class="progress"><div class="progress-bar ${pct===100?'bg-success':'bg-primary'}" style="width:${pct}%"></div></div>
-                <small class="text-muted">${pct}% ${L.completed}</small>
-            </div>` : ''}
+                <div class="project-card-progress">
+                    <div class="progress">
+                        <div class="progress-bar ${pct === 100 ? 'bg-success' : 'bg-primary'}"
+                             style="width:${pct}%"></div>
+                    </div>
+                    <small class="text-muted project-progress-text">${pct}% ${L.completed}</small>
+                </div>` : ''}
             <div class="project-card-footer">
                 <span class="badge badge-light-${p.status ? 'success' : 'warning'} fs-8">${p.status ? L.active : L.pending}</span>
                 <div class="project-card-actions">
@@ -602,29 +613,75 @@ function loadMoreProjectTasks(projectId) {
             `;
         }
 
+                function updateProjectCardProgress(projectId, isDone) {
+            const card = document.getElementById(`project_${projectId}`);
+            if (!card) return;
+
+            const total = Number(card.dataset.total);
+            let done = Number(card.dataset.done);
+
+            done += isDone ? 1 : -1;
+            done = Math.max(0, Math.min(total, done));
+
+            card.dataset.done = done;
+
+            const percentage = total
+                ? Math.round(done / total * 100)
+                : 0;
+
+            card.querySelector('.project-task-count').innerHTML =
+                `<i class="ki-outline ki-check-circle fs-6"></i> ${done} / ${total} ${L.tasks}`;
+
+            const progressBar = card.querySelector('.progress-bar');
+            const progressText = card.querySelector('.project-progress-text');
+
+            if (progressBar) {
+                progressBar.style.width = `${percentage}%`;
+                progressBar.classList.toggle('bg-success', percentage === 100);
+                progressBar.classList.toggle('bg-primary', percentage !== 100);
+            }
+
+            if (progressText) {
+                progressText.textContent = `${percentage}% ${L.completed}`;
+            }
+        }
+
         // ─── Toggle status ───────────────────────────────────────────────────────
         function toggleProjectTask(id, el) {
             const item = el.closest('.project-task-item');
-            const isDone = el.checked; // onchange has already flipped it
+            const isDone = el.checked;
+            const projectId = selectedProjectId;
 
             item.classList.toggle('done', isDone);
             item.classList.add('is-saving');
+            el.disabled = true;
 
             $.ajax({
                 url: `/api/tasks/${id}/status`,
                 type: 'PATCH',
-                error: function () {
-                    // revert both the checkbox and the visual state
+
+                success: function () {
+                    updateProjectCardProgress(projectId, isDone);
+                },
+
+                error: function (xhr) {
                     el.checked = !isDone;
                     item.classList.toggle('done', !isDone);
+
+                    console.error('Task status update failed:', xhr.responseText);
                 },
+
                 complete: function () {
                     item.classList.remove('is-saving');
+                    el.disabled = false;
                 }
             });
 
-            // Only touch the cache if this page actually has it
-            if (typeof taskCache !== 'undefined' && typeof activeDate !== 'undefined' && typeof toIso === 'function') {
+            if (
+                typeof taskCache !== 'undefined' &&
+                typeof activeDate !== 'undefined' &&
+                typeof toIso === 'function'
+            ) {
                 delete taskCache[toIso(activeDate)];
             }
         }
